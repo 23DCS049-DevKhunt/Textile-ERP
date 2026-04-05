@@ -8,7 +8,8 @@ export default function Dashboard() {
     totalRevenue: 0,
     pendingPayments: 0,
     recentChallansCount: 0,
-    totalParties: 0
+    totalParties: 0,
+    monthlyRevenue: []
   });
   const [recentChallans, setRecentChallans] = useState([]);
 
@@ -58,6 +59,43 @@ export default function Dashboard() {
             </div>
           </motion.div>
         ))}
+      </div>
+
+      {/* Monthly Revenue Chart */}
+      <div className="mt-8">
+        <h2 className="text-xl font-bold text-gray-800 mb-4">Monthly Revenue Trend</h2>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          {data.monthlyRevenue.length > 0 ? (
+            <div className="flex items-end space-x-4 h-64">
+              {data.monthlyRevenue.map((month, idx) => {
+                const maxRevenue = Math.max(...data.monthlyRevenue.map(m => m.revenue));
+                const height = maxRevenue > 0 ? (month.revenue / maxRevenue) * 100 : 0;
+                return (
+                  <div key={idx} className="flex-1 flex flex-col items-center">
+                    <div className="w-full bg-gray-200 rounded-t h-48 relative mb-2">
+                      <motion.div 
+                        initial={{ height: 0 }}
+                        animate={{ height: `${height}%` }}
+                        transition={{ delay: idx * 0.1, duration: 0.5 }}
+                        className="bg-gradient-to-t from-primary-600 to-primary-400 rounded-t w-full absolute bottom-0"
+                      />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-xs font-medium text-gray-600">{month.month}</p>
+                      <p className="text-sm font-bold text-gray-800">₹{month.revenue.toLocaleString()}</p>
+                      <p className="text-xs text-gray-500">{month.count} challans</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-gray-500">
+              <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <p>No revenue data available yet</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="mt-10">

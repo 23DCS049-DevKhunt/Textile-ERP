@@ -83,6 +83,17 @@ export default function Employees() {
     }
   };
 
+  const handleDeleteWork = async (workId) => {
+    if (confirm('Are you sure you want to delete this work entry?')) {
+      try {
+        await axios.delete(`${API_URL}/employees/${selectedEmployee._id}/work/${workId}`);
+        fetchWorkHistory(selectedEmployee._id);
+      } catch (err) {
+        alert('Error deleting work entry: ' + (err.response?.data?.error || err.message));
+      }
+    }
+  };
+
   const calculatePending = (empId, baseSalary) => {
     const history = workHistory;
     const totalBonus = history.reduce((sum, h) => sum + (h.bonus || 0), 0);
@@ -239,6 +250,7 @@ export default function Employees() {
                       <th className="p-4">Stitches</th>
                       <th className="p-4">Bonus</th>
                       <th className="p-4">Advance</th>
+                      <th className="p-4">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -248,10 +260,19 @@ export default function Employees() {
                         <td className="p-4 font-bold text-gray-800">{h.stitchNumber || 0} pcs</td>
                         <td className="p-4 text-green-600 font-black">{h.bonus > 0 ? `+ ₹${h.bonus}` : '—'}</td>
                         <td className="p-4 text-red-600 font-black">{h.advanceSalary > 0 ? `- ₹${h.advanceSalary}` : '—'}</td>
+                        <td className="p-4">
+                          <button 
+                            onClick={() => handleDeleteWork(h._id)} 
+                            className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50 transition"
+                            title="Delete this entry"
+                          >
+                            <Trash2 className="w-4 h-4"/>
+                          </button>
+                        </td>
                       </tr>
                     ))}
                     {workHistory.length === 0 && (
-                      <tr><td colSpan="4" className="p-10 text-center text-gray-400 font-medium">No activity recorded for this employee.</td></tr>
+                      <tr><td colSpan="5" className="p-10 text-center text-gray-400 font-medium">No activity recorded for this employee.</td></tr>
                     )}
                   </tbody>
                </table>

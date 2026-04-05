@@ -5,20 +5,33 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
+const auth = require('../middleware/auth');
 
-// Create test account for fake emails (Ethereal)
+// Setup real email transporter (replace with your SMTP settings)
 let transporter;
 async function initNodemailer() {
+  // For production, use a real SMTP service like Gmail, SendGrid, etc.
+  // Example for Gmail App Password:
+  // transporter = nodemailer.createTransporter({
+  //   service: 'gmail',
+  //   auth: {
+  //     user: process.env.EMAIL_USER,
+  //     pass: process.env.EMAIL_APP_PASSWORD
+  //   }
+  // });
+
+  // For demo purposes, still using Ethereal but you should replace this
   let testAccount = await nodemailer.createTestAccount();
   transporter = nodemailer.createTransport({
     host: "smtp.ethereal.email",
     port: 587,
-    secure: false, 
+    secure: false,
     auth: {
       user: testAccount.user,
       pass: testAccount.pass,
     },
   });
+  console.log('Email service initialized. For production, configure real SMTP in .env');
 }
 initNodemailer();
 
@@ -109,6 +122,28 @@ router.post('/reset-password/:token', async (req, res) => {
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'supersecret', { expiresIn: '30d' });
     res.json({ success: true, token });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update Profile
+router.put('/profile', auth, async (req, res) => {
+  try {
+    const { name, companyName, address, gst } = req.body;
+    const userId = req.user.id; // From auth middleware
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    user.name = name || user.name;
+    user.companyName = companyName || user.companyName;
+    user.address = address || user.address;
+    user.gst = gst || user.gst;
+
+    await user.save();
+
+    res.json({ success: true, user: { name: user.name, email: user.email, companyName: user.companyName, address: user.address, gst: user.gst } });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

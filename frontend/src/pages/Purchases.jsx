@@ -14,6 +14,7 @@ export default function Purchases() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
   const [formData, setFormData] = useState({
     dealer: '',
     items: [{ name: '', qty: 1, price: 0 }],
@@ -166,7 +167,12 @@ export default function Purchases() {
            <div key={pc._id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex justify-between items-center group relative overflow-hidden">
               <div className="flex items-center gap-6">
                 {pc.imageUrl ? (
-                  <img src={`http://localhost:5000${pc.imageUrl}`} className="w-24 h-24 object-cover rounded-xl border border-gray-200" alt="Invoice" />
+                  <img 
+                    src={`http://localhost:5000${pc.imageUrl}`} 
+                    className="w-24 h-24 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition" 
+                    alt="Invoice" 
+                    onClick={() => setPreviewImage(`http://localhost:5000${pc.imageUrl}`)}
+                  />
                 ) : (
                   <div className="w-24 h-24 bg-gray-100 flex items-center justify-center rounded-xl"><ImageIcon className="text-gray-400 w-8 h-8"/></div>
                 )}
@@ -261,6 +267,20 @@ export default function Purchases() {
                      {loading ? 'Saving...' : 'Save Purchase Record'}
                    </button>
                 </form>
+             </motion.div>
+           </div>
+         )}
+      </AnimatePresence>
+
+      {/* Image Preview Modal */}
+      <AnimatePresence>
+         {previewImage && (
+           <div className="fixed inset-0 bg-black/80 z-[70] flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setPreviewImage(null)}>
+             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative max-w-4xl max-h-[90vh]">
+                <img src={previewImage} alt="Invoice Preview" className="max-w-full max-h-full object-contain rounded-lg" />
+                <button onClick={() => setPreviewImage(null)} className="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70">
+                  <X className="w-6 h-6"/>
+                </button>
              </motion.div>
            </div>
          )}

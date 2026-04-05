@@ -31,6 +31,36 @@ router.get('/', async (req, res) => {
     const totalParties = await Contact.countDocuments({ type: 'party' });
     const totalDealers = await Contact.countDocuments({ type: 'dealer' });
     
+    // Monthly Revenue Chart Data
+    const monthlyRevenue = await Challan.aggregate([
+      {
+        $group: {
+          _id: {
+            year: { $year: "$date" },
+            month: { $month: "$date" }
+          },
+          totalRevenue: { $sum: "$paidAmount" },
+          challanCount: { $sum: 1 }
+        }
+      },
+      {
+        $sort: { "_id.year": 1, "_id.month": 1 }
+      },
+      {
+        $project: {
+          month: {
+            $concat: [
+              { $arrayElemAt: [["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "$_id.month"] },
+              " ",
+              { $toString: "$_id.year" }
+            ]
+          },
+          revenue: "$totalRevenue",
+          count: "$challanCount"
+        }
+      }
+    ]);
+
     res.json({
       totalRevenue,
       pendingPayments,
@@ -40,6 +70,7 @@ router.get('/', async (req, res) => {
       totalEmployees: employees.length,
       totalPurchases,
       totalAdvances,
+      monthlyRevenue,
       stats: {
         challans: {
           total: challans.length,

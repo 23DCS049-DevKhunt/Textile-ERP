@@ -55,12 +55,22 @@ export default function Settings() {
 
   const currentT = t[lang] || t.en;
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const response = await axios.put('http://localhost:5000/api/auth/profile', {
+        name: userInfo.name,
+        companyName: userInfo.companyName,
+        address: userInfo.address,
+        gst: userInfo.gst
+      });
+      setUserInfo(response.data.user);
       alert(lang === 'en' ? 'Settings saved successfully!' : 'સેટિંગ્સ સફળતાપૂર્વક સાચવવામાં આવી!');
-    }, 1000);
+    } catch (err) {
+      alert('Error saving settings: ' + (err.response?.data?.error || err.message));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogout = () => {
