@@ -1,0 +1,41 @@
+TextileHisab ERP - Interview Preparation Guide
+This guide is designed to help you quickly review the architecture, technical decisions, and common interview questions for the TextileHisab ERP project.
+
+Project Overview
+TextileHisab is a full-stack Enterprise Resource Planning (ERP) web application tailored for textile businesses. It streamlines the management of:
+
+Sales (Challans): Invoicing customers and tracking GST/Payments.
+Purchases (Dealers): Tracking inventory bought from suppliers with mandatory invoice image uploads.
+Employee Payroll: A custom engine that calculates net pending salaries based on daily stitches, bonuses, and advance payouts.
+Analytics: A dashboard visualizing revenue, expenses, and top business partners.
+Tech Stack Summary ("MERN" Stack)
+Frontend: React 19 (built with Vite), Tailwind CSS v3, Framer Motion (for animations), Axios.
+Backend: Node.js, Express.js.
+Database: MongoDB (NoSQL) accessed via Mongoose ODM.
+Security & Utilities: JWT (JSON Web Tokens) for authentication, Bcrypt for password hashing, Multer for file uploads (invoice images).
+🟢 Easy Level Questions (Fundamentals)
+1. What is the full form of MERN in your tech stack? Answer: MERN stands for MongoDB (database), Express.js (backend framework), React.js (frontend library), and Node.js (runtime environment).
+
+2. Why did you use Vite instead of Create React App? Answer: Vite provides a significantly faster development experience. It utilizes native ES modules for instant server start and lightning-fast Hot Module Replacement (HMR), whereas Create React App bundles the entire application on every change, making it slower as the app grows.
+
+3. How is Tailwind CSS different from traditional CSS or Bootstrap? Answer: Tailwind is a "utility-first" CSS framework. Instead of writing custom CSS classes or using pre-designed components (like Bootstrap's .btn), I apply atomic classes (e.g., text-center flex bg-blue-500) directly in my JSX. This leads to smaller CSS files, prevents scope issues, and speeds up UI development.
+
+4. What database are you using and why? Answer: I used MongoDB, a NoSQL database. It stores data in flexible, JSON-like documents. Because an ERP system's data (like an invoice/challan with varying line items) can be hierarchical and flexible, a document-based structure was more suitable and faster to iterate on than a rigid SQL table structure.
+
+🟡 Moderate Level Questions (Implementation Details)
+1. How did you handle user authentication and session management? Answer: I implemented a token-based authentication system using JWT (JSON Web Tokens). When a user logs in, the backend verifies the hashed password using bcrypt and generates a JWT. This token is sent to the frontend and stored in localStorage. For every subsequent protected API request, the React frontend attaches this token in the Authorization header. Express middleware verifies it before allowing access to private routes.
+
+2. How did you implement the multi-language toggle (English/Gujarati)? Answer: I used React state at the top level of my application routing (inside Layout.jsx or via context). When the user clicks the toggle, state changes from 'en' to 'gu'. The UI components use a simple dictionary object mapping keys to language strings, avoiding full page reloads and providing an instant translation experience.
+
+3. Tell me about how you handled file uploads for Purchase Invoices. Answer: I used Multer, a Node.js middleware for handling multipart/form-data. On the frontend, the form data is appended using FormData(). On the backend, Multer is configured to save files locally to an /uploads directory, validate that the file is an image (jpg/png), and limit the file size (e.g., 10MB) for security. The file path is then saved to MongoDB.
+
+4. How does the "Smart GST" calculation work in your Challans? Answer: On the generic React form, the user can select 'Auto' or 'Manual' GST mode. If 'Auto' is selected, JavaScript calculates the total of line items, applies a standard 5% tax (divided into 2.5% CGST and 2.5% SGST), and automatically updates the net total before the payload is sent to the Express API.
+
+🔴 High Level Questions (Architecture & Complex Logic)
+1. What was the most challenging technical logic you implemented, and how did you solve it? Answer: The Employee Payroll Engine was the most complex. It needed to handle static base salaries but also track daily, dynamic fluctuations like extra stitches (bonuses) and random advance payouts. Solution: I normalized the database. I created an Employee schema for static data (Base Salary) and a separate EmployeeWork schema to log daily activities (Stitches, Advances, Bonuses). To calculate the "Pending Salary", my backend (or frontend utility) fetches all work history for an employee and uses a JavaScript .reduce() function to aggressively aggregate the data: (Base Salary + Sum of all Bonuses) - Sum of all Advances.
+
+2. Can you explain how you managed statistical data aggregation for the Analytics Dashboard? Answer: To generate data for the charts (e.g., Monthly Revenue or Top 5 Parties), I utilized MongoDB's Aggregation Framework instead of pulling all records to the Node server. For example, to find the Top 5 Parties, I wrote an aggregation pipeline that groups challans by party ID, sums the total revenue using $sum, sorts them in descending order ($sort), limits to 5 ($limit), and finally uses $lookup to join with the Contacts collection to get the actual Party Names.
+
+3. How did you implement the "Export to PDF/Excel" features without overloading the backend? Answer: To ensure scalability and reduce server load, I offloaded export processing entirely to the client side. By utilizing client-side libraries like xlsx and jsPDF along with jspdf-autotable, the React application takes the JSON data already present in its state and formats it into downloadable files directly in the user's browser. This saves server CPU cycles and bandwidth.
+
+4. How do you handle database relationships in MongoDB since it is NoSQL? Answer: Even though MongoDB is NoSQL, data is often relational. In my project, a Challan document stores an ObjectId reference to a Contact (party). When fetching data in Express, I use Mongoose's .populate('party', 'name phone') method. This effectively performs a "join" under the hood, pulling in the related contact information into the Challan JSON response seamlessly.

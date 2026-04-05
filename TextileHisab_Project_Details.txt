@@ -1,0 +1,92 @@
+# ==============================================================================
+# PROJECT: TextileHisab ERP - Full-Stack MERN Application
+# Interview & Resume Comprehensive Guide
+# ==============================================================================
+
+1. PROJECT OVERVIEW
+------------------------------------------------------------------------------
+TextileHisab is a specialized Enterprise Resource Planning (ERP) system designed 
+for textile businesses to streamline Challan management, Dealer (Purchase) 
+tracking, and Employee payroll (Salary/Stitches). It features a modern, 
+"father-friendly" UI with multi-language support (English/Gujarati).
+
+2. TECHNICAL STACK (The "MERN" Stack)
+------------------------------------------------------------------------------
+- MongoDB: NoSQL Database. Used for flexible storage of Challans and Employee records.
+- Express.js: Web framework for Node.js. Handles API routing and middleware.
+- React.js: Frontend library. Built with Vite for ultra-fast development/builds.
+- Node.js: JavaScript runtime for the backend server.
+
+- Styling: Tailwind CSS (v3). Utility-first CSS for fast, responsive UI design.
+- Animations: Framer Motion. Used for smooth transitions and modal effects.
+- Icons: Lucide-React. High-quality vector icons for a premium feel.
+
+3. MAJOR MODULES & FUNCTIONALITY
+------------------------------------------------------------------------------
+A. AUTHENTICATION SUITE
+- Features: Secure Login, "Remember Me", Forgot Password, and Reset Password.
+- Tech Detail: Uses JWT (JSON Web Tokens) for stateless session management and 
+  bcryptjs for password hashing (security).
+- Reset Logic: Uses Nodemailer (with Ethereal for dev) to send secure tokens.
+
+B. SMART CHALLAN SYSTEM
+- Features: Create Party Challans, track Payment Status (Paid/Pending/Partial).
+- GST Logic: Implements "Smart Logic" - Auto calculates CGST/SGST (2.5% each) 
+  or allows Manual Override.
+- Definition: A "Challan" is a formal delivery note/invoice for goods. In this 
+  project, it tracks what was sent to which Party and for how much.
+
+C. DEALER / PURCHASE MANAGEMENT
+- Features: Tracking items bought from dealers (Beads, Thread, Sequence).
+- Image Upload: Uses 'Multer' (Middleware) to handle mandatory image uploads 
+  of physical invoices, stored locally in '/uploads'.
+
+D. EMPLOYEE & PAYROLL ENGINE
+- Features: Track shifts (Day/Night), Daily Stitch counts, and Advance Salaries.
+- Logic: Automatically calculates "Pending Salary" using the formula:
+  (Base Salary + Total Accumulated Bonuses) - Total Advance Payouts.
+
+4. MINOR DETAILS (The "Interview Crackers")
+------------------------------------------------------------------------------
+- Multi-language Toggle: Uses React State to switch UI text between English 
+  and Gujarati without page reloads.
+- Glassmorphism UI: High-end design using background-blur and semi-transparent 
+  layers for a premium look.
+- Protected Routes: Frontend logic that checks for a 'token' in LocalStorage 
+  before allowing access to the Dashboard.
+- API Wiring: Uses 'Axios' for communication between React and Express.
+- Database Relationships: Uses Mongoose '.populate()' to link Challans to 
+  specific 'Contacts' (Parties).
+
+5. DATABASE SCHEMA DEFINITIONS
+------------------------------------------------------------------------------
+- User: Admin credentials, password reset tokens.
+- Contact: Stores Party/Dealer info + "lastRate" (to auto-fill prices next time).
+- Challan: Items, Total, GST amounts, Payment Status.
+- Employee: Name, Salary, Shift info.
+- EmployeeWork: A log of daily stitches, bonuses, and advances linked to an Employee.
+
+6. KEY CHALLENGES & SOLUTIONS (USE THIS IN INTERVIEW)
+------------------------------------------------------------------------------
+Q: "What was a difficult part of this project?"
+A: "Implementing the Employee Payroll logic. We needed a way to track daily 
+    fluctuations (bonus for extra stitches) while also deducting random 'Advance' 
+    payouts. I solved this by creating a separate 'EmployeeWork' model and 
+    using JavaScript 'reduce' functions to calculate the net salary in real-time."
+
+Q: "How do you handle security?"
+A: "Passwords are never stored as plain text; they are salted and hashed using 
+    bcrypt. For every protected action, the client must send a JWT in the header, 
+    which the server verifies before processing the request."
+
+7. DIRECTORY STRUCTURE
+------------------------------------------------------------------------------
+/frontend
+  /src/pages       -> Page components (Dashboard, Challans, etc.)
+  /src/components  -> Reusable UI (Layout, Navbar)
+  /src/App.jsx     -> Routing logic (React Router)
+/backend
+  /routes          -> API Endpoints (Auth, Challan, Employee)
+  /models          -> MongoDB/Mongoose Schemas
+  /config          -> Database connection info
+  index.js         -> Main entry point
